@@ -168,7 +168,8 @@ def pagina(l, slug, titulo, descripcion, cuerpo, activo=None, og_img=None, form=
             ('contacto', 'mail', ('Contacto', 'Contact')),
         ])
     if slug == '404':
-        enlaces_seo = ''   # sin canonical ni hreflang: no existe en/404.html
+        # La 404 no debe indexarse; sin canonical ni hreflang (no existe en/404.html)
+        enlaces_seo = '<meta name="robots" content="noindex">'
     else:
         actual = url_en if l.en else url_es
         enlaces_seo = '\n'.join([
