@@ -174,6 +174,28 @@ def ld_migas(l, url, cuerpo):
         {'@type': 'ListItem', 'position': i, 'name': n, 'item': u} for i, (u, n) in enumerate(pasos, 1)]}
 
 
+def ld_servicio(l, s):
+    """Cada solución como servicio de Canary GPS en Canarias."""
+    base = EMPRESA['base_url']
+    return {
+        '@type': 'Service', 'name': 'Canary GPS — ' + l.t(s['nombre']),
+        'serviceType': l.t(('Localización GPS', 'GPS tracking')),
+        'description': l.t(s['resumen']), 'image': IMG[s['img']],
+        'url': base + ('en/' if l.en else '') + s['slug'] + '.html',
+        'provider': {'@id': base + '#org'},
+        'areaServed': {'@type': 'AdministrativeArea', 'name': l.t(('Islas Canarias', 'Canary Islands'))},
+        'offers': {'@type': 'AggregateOffer', 'lowPrice': '3.50', 'highPrice': '5.00', 'priceCurrency': 'EUR',
+                   'description': l.t(('Precio mensual de la suscripción, IGIC incluido.', 'Monthly subscription price, IGIC included.'))},
+    }
+
+
+def ld_lista_soluciones(l):
+    base = EMPRESA['base_url'] + ('en/' if l.en else '')
+    return {'@type': 'ItemList', 'name': l.t(('Casos de uso de Canary GPS', 'Canary GPS use cases')),
+            'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': l.t(x['nombre']),
+                                 'url': base + x['slug'] + '.html'} for i, x in enumerate(SOLUCIONES, 1)]}
+
+
 def ld_faq(l, lista):
     return {'@type': 'FAQPage', 'mainEntity': [
         {'@type': 'Question', 'name': l.t(q), 'acceptedAnswer': {'@type': 'Answer', 'text': l.t(r)}}
@@ -489,7 +511,7 @@ def p_solucion(l, s):
 </div></section>
 '''
     return pagina(l, s['slug'], '%s | Canary GPS' % l.t(s['nombre']), l.t(s['resumen']), cuerpo, 'casos-de-uso',
-                  ld=[ld_faq(l, s['faq'])] if 'faq' in s else None)
+                  ld=[ld_servicio(l, s)] + ([ld_faq(l, s['faq'])] if 'faq' in s else []))
 
 
 def p_como(l):
@@ -726,7 +748,7 @@ def p_casos(l):
     return pagina(l, 'casos-de-uso', l.t(('Casos de uso — Canary GPS', 'Use cases — Canary GPS')),
                   l.t(('Un mismo dispositivo, cinco maneras de protegerte. Descubre cómo usar Canary GPS según lo que quieras cuidar.',
                        'One device, five ways to protect yourself. Find out how to use Canary GPS for whatever you want to look after.')),
-                  cuerpo, 'casos-de-uso')
+                  cuerpo, 'casos-de-uso', ld=[ld_lista_soluciones(l)])
 
 
 def chips(items):
