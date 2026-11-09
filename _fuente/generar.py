@@ -3,8 +3,10 @@
 
 Uso:  python3 _fuente/generar.py
 """
+import json
 import os
 import re
+from html import unescape
 from html import escape
 from urllib.parse import urlencode, quote
 
@@ -133,8 +135,69 @@ def pago(l, producto, origen):
     return l.t(PAGO['url']) + '?' + urlencode(params, quote_via=quote)
 
 
+# ---------------------------------------------------------------- Datos estructurados
+def datos_estructurados(l, url, cuerpo, extra=None):
+    """JSON-LD de cada página: organización, web, migas de pan y lo propio de la página."""
+    base = EMPRESA['base_url']
+    grafo = [{
+        '@type': 'Organization', '@id': base + '#org', 'name': 'Canary GPS', 'url': base,
+        'logo': base + 'assets/isotipo.png', 'image': base + 'assets/og.png',
+        'email': EMPRESA['email'],
+        'description': l.t(('Localización GPS para vehículos, mascotas, flotas y negocios en Canarias.',
+                            'GPS tracking for vehicles, pets, fleets and businesses in the Canary Islands.')),
+        'areaServed': {'@type': 'AdministrativeArea', 'name': l.t(('Islas Canarias', 'Canary Islands'))},
+    }, {
+        '@type': 'WebSite', '@id': base + '#web', 'url': base, 'name': 'Canary GPS',
+        'inLanguage': ['es', 'en'], 'publisher': {'@id': base + '#org'},
+    }, {
+        '@type': 'WebPage', '@id': url, 'url': url, 'inLanguage': l.lang,
+        'isPartOf': {'@id': base + '#web'}, 'about': {'@id': base + '#org'},
+    }]
+    migas = ld_migas(l, url, cuerpo)
+    if migas:
+        grafo.append(migas)
+        grafo[2]['breadcrumb'] = {'@id': migas['@id']}
+    grafo += extra or []
+    datos = json.dumps({'@context': 'https://schema.org', '@graph': grafo}, ensure_ascii=False)
+    return '<script type="application/ld+json">%s</script>' % datos.replace('</', '<\\/')
+
+
+def ld_migas(l, url, cuerpo):
+    """BreadcrumbList a partir de las migas visibles de la cabecera de la página."""
+    m = re.search(r'<div class="crumbs">(.*?)</div>', cuerpo)
+    if not m:
+        return None
+    raiz = EMPRESA['base_url'] + ('en/' if l.en else '')
+    pasos = [(raiz + h, unescape(t)) for h, t in re.findall(r'<a href="([^"#]+)">([^<]+)</a>', m.group(1))]
+    pasos.append((url, unescape(re.sub(r'<[^>]+>', '', m.group(1).rsplit('</span>', 1)[-1]))))
+    return {'@type': 'BreadcrumbList', '@id': url + '#migas', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i, 'name': n, 'item': u} for i, (u, n) in enumerate(pasos, 1)]}
+
+
+def ld_faq(l, lista):
+    return {'@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': l.t(q), 'acceptedAnswer': {'@type': 'Answer', 'text': l.t(r)}}
+        for q, r in lista]}
+
+
+def ld_planes(l):
+    """Suscripción con una oferta por plan (importe total con IGIC)."""
+    base = EMPRESA['base_url']
+    return {
+        '@type': 'Product', 'name': l.t(('Suscripción Canary GPS', 'Canary GPS subscription')),
+        'description': l.t(('Acceso a la plataforma, la app y el historial de rutas del localizador GPS. Precios con IGIC incluido.',
+                            'Access to the GPS tracker platform, app and route history. Prices include IGIC.')),
+        'image': base + 'assets/og.png', 'brand': {'@id': base + '#org'},
+        'offers': [{
+            '@type': 'Offer', 'name': l.t(nombre), 'price': PAGO['productos'][clave][0],
+            'priceCurrency': 'EUR', 'availability': 'https://schema.org/InStock',
+            'url': pago(l, clave, 'planes'),
+        } for clave, nombre, _mes, _total, _dto in PLANES],
+    }
+
+
 # ---------------------------------------------------------------- Esqueleto
-def pagina(l, slug, titulo, descripcion, cuerpo, activo=None, og_img=None, form=True):
+def pagina(l, slug, titulo, descripcion, cuerpo, activo=None, og_img=None, form=True, ld=None):
     base = EMPRESA['base_url']
     url_es = base + slug + '.html'
     url_en = base + 'en/' + slug + '.html'
@@ -179,10 +242,11 @@ def pagina(l, slug, titulo, descripcion, cuerpo, activo=None, og_img=None, form=
             '<link rel="alternate" hreflang="en" href="%s">' % url_en,
             '<link rel="alternate" hreflang="x-default" href="%s">' % url_es,
         ])
+    jsonld = '' if slug == '404' else datos_estructurados(l, url_en if l.en else url_es, cuerpo, ld)
     comun = dict(pre=l.pre, zona=zona, email=EMPRESA['email'], gtm_id=GTM_ID)
     return '\n'.join([
         parcial('head', l, lang=l.lang, titulo=e(titulo), descripcion=e(descripcion),
-                og_img=e(og_img or base + 'assets/og.png'), enlaces_seo=enlaces_seo, **comun),
+                og_img=e(og_img or base + 'assets/og.png'), enlaces_seo=enlaces_seo, jsonld=jsonld, **comun),
         parcial('cabecera', l, idiomas=otro, nav_items=nav_items, **comun),
         '', '<main id="contenido" tabindex="-1">', cuerpo, '</main>',
         parcial('pie', l, sol_links=sol_links, emp_links=emp_links, anio=ANIO,
@@ -424,7 +488,8 @@ def p_solucion(l, s):
   <div class="pie-seccion">{btn('casos-de-uso.html', l.t(('Ver todos los casos de uso', 'See all use cases')), 'btn-ghost', 'flecha')}</div>
 </div></section>
 '''
-    return pagina(l, s['slug'], '%s | Canary GPS' % l.t(s['nombre']), l.t(s['resumen']), cuerpo, 'casos-de-uso')
+    return pagina(l, s['slug'], '%s | Canary GPS' % l.t(s['nombre']), l.t(s['resumen']), cuerpo, 'casos-de-uso',
+                  ld=[ld_faq(l, s['faq'])] if 'faq' in s else None)
 
 
 def p_como(l):
@@ -449,7 +514,7 @@ def p_como(l):
             btn('planes.html', l.t(('Ver planes', 'See plans')), icono='etiqueta'))
     return pagina(l, 'como-funciona', l.t(('Cómo funciona Canary GPS — sin instalación, sin cables', 'How Canary GPS works — no installation, no cables')),
                   l.t(('Del paquete a la app, en cuatro pasos. Sin instalador, sin cables, sin conocimientos técnicos.', 'From the box to the app, in four steps. No installer, no cables, no technical knowledge needed.')),
-                  cuerpo, 'como-funciona')
+                  cuerpo, 'como-funciona', ld=[ld_faq(l, FAQ_GENERAL)])
 
 
 def p_planes(l):
@@ -477,7 +542,7 @@ def p_planes(l):
 '''
     return pagina(l, 'planes', l.t(('Planes y precios — Canary GPS', 'Plans and prices — Canary GPS')),
                   l.t(('Un precio claro, sin sorpresas. Elige la duración que mejor te encaje: mensual, trimestral, semestral o anual.', 'A clear price, no surprises. Choose the length that suits you best: monthly, quarterly, six-monthly or annual.')),
-                  cuerpo, 'planes')
+                  cuerpo, 'planes', ld=[ld_planes(l), ld_faq(l, FAQ_GENERAL[1:3])])
 
 
 def p_quienes(l):
@@ -527,7 +592,8 @@ def p_faq(l):
             btn('contacto.html', l.t(('Contacto', 'Contact')), icono='mail'))
     return pagina(l, 'preguntas-frecuentes', l.t(('Preguntas frecuentes — Canary GPS', 'FAQ — Canary GPS')),
                   l.t(('Respuestas sobre el dispositivo GPS, la batería, los planes y la cancelación.', 'Answers about the GPS device, battery, plans and cancellation.')),
-                  cuerpo, 'preguntas-frecuentes')
+                  cuerpo, 'preguntas-frecuentes',
+                  ld=[ld_faq(l, FAQ_GENERAL + [f for x in SOLUCIONES for f in x.get('faq', [])])])
 
 
 def p_contacto(l):
@@ -767,7 +833,7 @@ def p_afiliados(l):
     return pagina(l, 'afiliados', l.t(('Hazte afiliado — Canary GPS', 'Become an affiliate — Canary GPS')),
                   l.t(('Gana comisión recurrente por cada cliente que traigas a Canary GPS. Sin stock, sin mínimos de compra.',
                        'Earn recurring commission for every customer you bring to Canary GPS. No stock, no minimum purchase.')),
-                  cuerpo + form_contacto(l, afiliado=True), 'afiliados', form=False)
+                  cuerpo + form_contacto(l, afiliado=True), 'afiliados', form=False, ld=[ld_faq(l, AFI_FAQ)])
 
 
 
