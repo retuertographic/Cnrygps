@@ -168,7 +168,7 @@ def pagina(l, slug, titulo, descripcion, cuerpo, activo=None, og_img=None, form=
             ('contacto', 'mail', ('Contacto', 'Contact')),
         ])
     if slug == '404':
-        enlaces_seo = '<meta name="robots" content="noindex">'
+        enlaces_seo = ''   # sin canonical ni hreflang: no existe en/404.html
     else:
         actual = url_en if l.en else url_es
         enlaces_seo = '\n'.join([
@@ -362,7 +362,6 @@ def p_soluciones(l):
 <head>
 <meta charset="utf-8">
 <title>Canary GPS</title>
-<meta name="robots" content="noindex">
 <link rel="canonical" href="{EMPRESA['base_url']}{'en/' if l.en else ''}casos-de-uso.html">
 <meta http-equiv="refresh" content="0; url=casos-de-uso.html">
 </head>
