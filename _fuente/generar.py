@@ -981,6 +981,75 @@ def p_404(l):
     return pagina(l, '404', 'Canary GPS — 404', l.t(('Página no encontrada.', 'Page not found.')), cuerpo)
 
 
+# ---------------------------------------------------------------- llms.txt
+def llms_txt():
+    """Resumen del sitio en Markdown para modelos de lenguaje (formato llmstxt.org)."""
+    base = EMPRESA['base_url']
+    es = L('es')
+    u = lambda slug, en=False: '%s%s%s.html' % (base, 'en/' if en else '', slug)
+    planes = '\n'.join('  - %s: %s/mes (%s)' % (es.t(n), mes, es.t(total)) for _, n, mes, total, _ in PLANES)
+    pasos = '\n'.join('%d. %s: %s' % (i, es.t(t), es.t(d)) for i, (t, d) in enumerate(PASOS, 1))
+    disp = ', '.join(es.t(t).lower() for _, t in DISPOSITIVO)
+    soluciones = '\n'.join('- [%s](%s): %s' % (es.t(x['nombre']), u(x['slug']), es.t(x['resumen'])) for x in SOLUCIONES)
+    niveles = ', '.join('%s (%s suscripciones activas): %s' % (es.t(n), r, c) for n, r, c in AFI_NIVELES)
+    faq = '\n'.join('- **%s** %s' % (es.t(q), es.t(r)) for q, r in FAQ_GENERAL + AFI_FAQ)
+    ingles = '\n'.join('- [%s](%s)' % (L('en').t(n), u(sl, True)) for sl, n in [
+        ('index', ('', 'Home')), ('casos-de-uso', ('', 'Use cases')), ('planes', ('', 'Plans and prices')),
+        ('como-funciona', ('', 'How it works')), ('preguntas-frecuentes', ('', 'FAQ')),
+        ('afiliados', ('', 'Affiliate programme')), ('contacto', ('', 'Contact'))])
+    return f"""# Canary GPS
+
+> Localización GPS para vehículos, mascotas, flotas y negocios en las Islas Canarias. Un solo dispositivo que se coloca con imanes, sin instalación ni cables, con batería propia y conexión móvil: sigue avisando aunque corten la luz o el wifi. Suscripción desde 3,50 €/mes con IGIC incluido.
+
+Canary GPS es un proyecto canario con sede en {es.t(EMPRESA['zona'])}, con servicio en las siete islas. Web en español ({base}) e inglés ({base}en/).
+
+## Datos clave
+
+- Contacto: {EMPRESA['email']} · [formulario de contacto]({u('contacto')})
+- Dispositivo: {disp}. Se compra aparte, con pago único.
+- La suscripción da acceso a la plataforma, la app (ubicación en tiempo real y avisos de movimiento) y el historial de rutas de hasta 6 meses por dispositivo.
+- Planes (precios con IGIC incluido para clientes en Canarias; se puede cambiar de plan en cualquier momento):
+{planes}
+- Si se cancela la suscripción, el dispositivo deja de reportar su ubicación hasta que se reactive el plan.
+- Pago: de momento se realiza en la tienda de Retuerto Graphic Design (retuertographicdesign.com), con el importe y el concepto de cada plan.
+
+## Cómo funciona
+
+{pasos}
+
+## Soluciones
+
+{soluciones}
+
+## Más información
+
+- [Casos de uso]({u('casos-de-uso')}): un mismo dispositivo, cinco maneras de protegerte.
+- [Casos por industria]({u('industrias')}): alquiler de vehículos, tours, reparto, obra, hostelería, segundas residencias, publicidad, particulares y mascotas, con ejemplos de las siete islas.
+- [Historias de éxito]({u('historias-de-exito')}): ejemplos de uso de cada solución en las siete islas.
+- [Planes y precios]({u('planes')})
+- [Cómo funciona]({u('como-funciona')})
+- [Quiénes somos]({u('quienes-somos')}): el proyecto nace de la necesidad de vigilar una furgoneta camperizada aparcada en la calle.
+- [Programa de afiliados]({u('afiliados')}): comisión recurrente mientras el cliente siga activo; el cliente paga un 10 % menos con el código del afiliado. Niveles: {niveles}. Sin stock ni compra mínima.
+- [Preguntas frecuentes]({u('preguntas-frecuentes')})
+
+## Preguntas frecuentes
+
+{faq}
+
+## English
+
+{ingles}
+
+## Optional
+
+- [Aviso legal]({u('aviso-legal')})
+- [Política de privacidad]({u('politica-de-privacidad')})
+- [Política de cookies]({u('cookies')})
+- [Mapa web]({u('mapa-web')})
+- [Sitemap]({base}sitemap.xml)
+"""
+
+
 # ---------------------------------------------------------------- Salida
 def escribir(ruta, html):
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
@@ -1020,7 +1089,8 @@ def main():
              '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
              'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls + '</urlset>\n')
     escribir(os.path.join(RAIZ, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: %ssitemap.xml\n' % base)
-    print('%d páginas generadas (+404, sitemap.xml, robots.txt)' % total)
+    escribir(os.path.join(RAIZ, 'llms.txt'), llms_txt())
+    print('%d páginas generadas (+404, sitemap.xml, robots.txt, llms.txt)' % total)
 
 
 if __name__ == '__main__':

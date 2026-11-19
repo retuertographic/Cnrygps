@@ -1,0 +1,72 @@
+# Canary GPS
+
+> Localización GPS para vehículos, mascotas, flotas y negocios en las Islas Canarias. Un solo dispositivo que se coloca con imanes, sin instalación ni cables, con batería propia y conexión móvil: sigue avisando aunque corten la luz o el wifi. Suscripción desde 3,50 €/mes con IGIC incluido.
+
+Canary GPS es un proyecto canario con sede en Tenerife, Canarias, con servicio en las siete islas. Web en español (https://canarygps.com/) e inglés (https://canarygps.com/en/).
+
+## Datos clave
+
+- Contacto: hola@canarygps.com · [formulario de contacto](https://canarygps.com/contacto.html)
+- Dispositivo: hasta 240 días de batería, imanes, sin instalación, resistente a agua y polvo, aviso de movimiento. Se compra aparte, con pago único.
+- La suscripción da acceso a la plataforma, la app (ubicación en tiempo real y avisos de movimiento) y el historial de rutas de hasta 6 meses por dispositivo.
+- Planes (precios con IGIC incluido para clientes en Canarias; se puede cambiar de plan en cualquier momento):
+  - Mensual: 5,00 €/mes (5,00 € cada mes)
+  - Trimestral: 4,50 €/mes (13,50 € cada 3 meses)
+  - Semestral: 4,00 €/mes (24,00 € cada 6 meses)
+  - Anual: 3,50 €/mes (42,00 € al año)
+- Si se cancela la suscripción, el dispositivo deja de reportar su ubicación hasta que se reactive el plan.
+- Pago: de momento se realiza en la tienda de Retuerto Graphic Design (retuertographicdesign.com), con el importe y el concepto de cada plan.
+
+## Cómo funciona
+
+1. Recibe el dispositivo: Te llega ya activado en tu cuenta. Abres la caja y está listo para usar.
+2. Colócalo: Imanes bajo el chasis, en el collar o junto a la puerta. Sin herramientas.
+3. Activa tu plan: Mensual, trimestral, semestral o anual. Puedes cambiarlo cuando quieras.
+4. Controla todo desde la app: Ubicación en tiempo real, historial de rutas y avisos de movimiento.
+
+## Soluciones
+
+- [Vehículo](https://canarygps.com/solucion-vehiculo.html): Localiza tu coche, furgoneta o vehículo camperizado en cualquier momento, sin depender de una instalación complicada.
+- [Mascotas](https://canarygps.com/solucion-mascotas.html): Un susto de un segundo no tiene por qué convertirse en una noche entera buscando a tu mascota.
+- [Flotas](https://canarygps.com/solucion-flotas.html): Alquiler, reparto, tours o transporte. Ve dónde está cada vehículo, sin llamar a nadie para preguntarlo.
+- [Publicidad en movimiento](https://canarygps.com/solucion-publicidad-en-movimiento.html): Rotula vehículos reales en circulación y recibe la prueba de que tu inversión se movió por toda la isla, no solo la promesa.
+- [Hogar y negocio](https://canarygps.com/solucion-hogar-y-negocio.html): Lo primero que hace alguien que quiere entrar sin que te enteres es cortar la corriente. Con Canary GPS, eso ya no le sirve de nada.
+
+## Más información
+
+- [Casos de uso](https://canarygps.com/casos-de-uso.html): un mismo dispositivo, cinco maneras de protegerte.
+- [Casos por industria](https://canarygps.com/industrias.html): alquiler de vehículos, tours, reparto, obra, hostelería, segundas residencias, publicidad, particulares y mascotas, con ejemplos de las siete islas.
+- [Historias de éxito](https://canarygps.com/historias-de-exito.html): ejemplos de uso de cada solución en las siete islas.
+- [Planes y precios](https://canarygps.com/planes.html)
+- [Cómo funciona](https://canarygps.com/como-funciona.html)
+- [Quiénes somos](https://canarygps.com/quienes-somos.html): el proyecto nace de la necesidad de vigilar una furgoneta camperizada aparcada en la calle.
+- [Programa de afiliados](https://canarygps.com/afiliados.html): comisión recurrente mientras el cliente siga activo; el cliente paga un 10 % menos con el código del afiliado. Niveles: Afiliado (1-4 suscripciones activas): 10%, Revendedor (5-14 suscripciones activas): 15%, Distribuidor (15+ suscripciones activas): 20%. Sin stock ni compra mínima.
+- [Preguntas frecuentes](https://canarygps.com/preguntas-frecuentes.html)
+
+## Preguntas frecuentes
+
+- **¿Necesito wifi o electricidad del vehículo?** No. Funciona con su propia batería y con datos móviles, así que sigue avisando aunque corten la luz o el internet del lugar donde está.
+- **¿Puedo cambiar de plan cuando quiera?** Sí, puedes cambiar la duración de tu suscripción en cualquier momento desde tu cuenta.
+- **¿Qué pasa si cancelo la suscripción?** El dispositivo deja de reportar ubicación hasta que reactives el plan. No pierdes el aparato, solo el acceso a la plataforma mientras esté inactivo.
+- **¿En cuánto tiempo lo localizo si se mueve?** La app te avisa al instante en cuanto detecta movimiento o desprendimiento, y puedes ver la ubicación en tiempo real desde ese momento.
+- **¿Tengo que comprar dispositivos para revender?** No. No hay stock ni compra mínima — cada cliente compra directamente con tu código.
+- **¿Cuánto dura la comisión?** Mientras el cliente que trajiste mantenga su suscripción activa.
+- **¿Puedo vender bajo mi propia marca?** No — el programa funciona con código de afiliado sobre la marca Canary GPS, no como reventa con marca propia.
+
+## English
+
+- [Home](https://canarygps.com/en/index.html)
+- [Use cases](https://canarygps.com/en/casos-de-uso.html)
+- [Plans and prices](https://canarygps.com/en/planes.html)
+- [How it works](https://canarygps.com/en/como-funciona.html)
+- [FAQ](https://canarygps.com/en/preguntas-frecuentes.html)
+- [Affiliate programme](https://canarygps.com/en/afiliados.html)
+- [Contact](https://canarygps.com/en/contacto.html)
+
+## Optional
+
+- [Aviso legal](https://canarygps.com/aviso-legal.html)
+- [Política de privacidad](https://canarygps.com/politica-de-privacidad.html)
+- [Política de cookies](https://canarygps.com/cookies.html)
+- [Mapa web](https://canarygps.com/mapa-web.html)
+- [Sitemap](https://canarygps.com/sitemap.xml)
