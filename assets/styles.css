@@ -665,6 +665,6 @@ table.datos td:first-child{font-family:inherit}
 main:focus{outline:none}
 
 /* Enlaces dentro de un texto: subrayados, no solo de otro color */
-.note-inline a,.note a,.entradilla a,.legal-body a,.foot-bottom a,.texto-largo a,.consent a,.form-msg a{text-decoration:underline;text-underline-offset:2px}
+.note-inline a,.note a,.entradilla a,.legal-body a,footer.site .foot-bottom a,.texto-largo a,.consent a,.form-msg a{text-decoration:underline;text-underline-offset:2px}
 /* Selector de idioma con objetivo táctil de al menos 24 px */
 .topbar .lang a{display:inline-block;padding:3px 4px;min-height:24px}

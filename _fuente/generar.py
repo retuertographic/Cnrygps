@@ -534,7 +534,7 @@ def p_solucion(l, s):
     <p class="entradilla">{l.t(s['problema'])}</p>
     <div class="btn-par">{cta}{btn('como-funciona.html', l.t(('Cómo funciona', 'How it works')), 'btn-ghost')}</div>
   </div>
-  <div class="foto-marco"><img src="{IMG[s['img']]}" alt="{e(l.t(s['nombre']))}" loading="lazy" decoding="async" width="800" height="533"></div>
+  <div class="foto-marco"><img {img_foto(s['img'])} alt="{e(l.t(s['nombre']))}" loading="lazy" decoding="async" width="800" height="533"></div>
 </div></div></section>
 
 <section class="alt"><div class="wrap">
