@@ -11,7 +11,7 @@
     </ul>
   </div>
   <div class="card form-card">
-    <form class="contact js-correo" data-to="{{ email }}" data-asunto="{{ asunto }}" action="mailto:{{ email }}" method="post" enctype="text/plain">
+    <form class="contact js-correo" data-to="{{ email }}" data-asunto="{{ asunto }}">
       {{ campos }}
       <label class="consent"><input type="checkbox" name="consent" required> <span>{{ t: He leído y acepto la || I have read and accept the }} <a href="politica-de-privacidad.html">{{ t: política de privacidad || privacy policy }}</a>.</span></label>
       <button class="btn btn-primary" type="submit">{{ ico:mail }}{{ boton }}</button>

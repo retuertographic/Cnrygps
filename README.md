@@ -34,6 +34,9 @@ Las páginas se generan; no se editan a mano.
   - `formulario.html`, `campos-contacto.html`, `campos-afiliado.html` — formulario que va antes del pie.
 
   Marcas: `{{ variable }}` (valor del generador), `{{ ico:nombre }}` (icono) y `{{ t: español || english }}` (texto según idioma).
+- `_fuente/seo.py` — título y descripción de cada página (ES/EN).
+- `_fuente/fuentes.css` + `assets/fonts/` — Montserrat y Yellowtail servidas desde el propio sitio (sin Google Fonts).
+- `assets/styles.css` — hoja de estilos de origen; el generador la minifica y la inserta en cada página.
 - `_fuente/generar.py` — compone cada página: rellena los partials y genera el contenido propio de cada una.
 
 ```

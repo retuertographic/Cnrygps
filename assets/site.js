@@ -10,6 +10,15 @@ var T = EN ? {
   altaOk: 'Se abrirá tu programa de correo para confirmar la suscripción.'
 };
 
+// Eventos para Google Tag Manager. Solo se envían al dataLayer; qué etiquetas
+// se disparan (y si respetan el consentimiento) se decide dentro de GTM.
+window.dataLayer = window.dataLayer || [];
+function medir(evento, datos) {
+  var o = { event: evento };
+  for (var k in datos) o[k] = datos[k];
+  window.dataLayer.push(o);
+}
+
 // Menú responsive
 (function () {
   var btn = document.getElementById('navToggle');
@@ -124,6 +133,7 @@ var T = EN ? {
         '&body=' + encodeURIComponent(lineas.join('\n'));
       var msg = form.querySelector('.form-msg');
       if (msg) msg.classList.add('show');
+      medir('generate_lead', { formulario: form.dataset.asunto, interes: (form.elements['f-caso'] || form.elements['f-canal'] || {}).value || '' });
       window.location.href = url;
     });
   });
@@ -147,6 +157,7 @@ var T = EN ? {
     }
     ok.textContent = T.altaOk;
     ok.classList.add('show');
+    medir('sign_up', { method: 'newsletter' });
     window.location.href = url;
   });
 })();
@@ -167,6 +178,26 @@ var T = EN ? {
     if (typeof fn === 'function') {
       e.preventDefault();
       fn.call(obj);
+    }
+  });
+})();
+
+// Clics en teléfono, correo y pasarela de pago.
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href');
+    if (href.indexOf('tel:') === 0) medir('contact_click', { metodo: 'telefono' });
+    else if (href.indexOf('mailto:') === 0) medir('contact_click', { metodo: 'correo' });
+    else if (href.indexOf('retuertographicdesign.com') !== -1) {
+      var q = new URL(a.href).searchParams;
+      var importe = parseFloat(q.get('importe')) || 0;
+      window.dataLayer.push({ ecommerce: null }); // limpia el ecommerce anterior (recomendación de GA4)
+      medir('begin_checkout', {
+        origen: q.get('origen') || '',
+        ecommerce: { currency: 'EUR', value: importe, items: [{ item_name: q.get('concepto') || '', price: importe, quantity: 1 }] }
+      });
     }
   });
 })();

@@ -13,11 +13,13 @@ from urllib.parse import urlencode, quote
 from datos import (EMPRESA, PAGO, IMG, PLANES, PRECIO_EN, PASOS, DISPOSITIVO,
                    FAQ_GENERAL, SOLUCIONES, VALORES, HISTORIA)
 from config import GTM_ID, BISCOTTI_REABRIR
+from seo import SEO
 from datos_casos import (INDUSTRIAS, HISTORIAS_EXITO, AFI_PASOS, AFI_NIVELES,
                          AFI_FAQ, AFI_CANALES)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ANIO = 2026
+HOY = __import__('datetime').date.today().isoformat()
 
 # ---------------------------------------------------------------- Iconos
 _P = {
@@ -81,6 +83,46 @@ class L:
 
 def e(s):
     return escape(s, quote=True)
+
+
+# ---------------------------------------------------------------- Imágenes y CSS
+def _srcset(clave, anchos):
+    url = IMG[clave]
+    return ', '.join('%s %dw' % (e(url.replace('w=1600', 'w=%d' % a)), a) for a in anchos)
+
+
+def img_tarjeta(clave):
+    """Foto de tarjeta: unos 380 px en escritorio, ancho completo en móvil."""
+    return 'src="%s" srcset="%s" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 45vw, 380px"' % (
+        e(IMG[clave].replace('w=1600', 'w=800')), _srcset(clave, (480, 800, 1200)))
+
+
+def img_foto(clave):
+    """Foto destacada en dos columnas."""
+    return 'src="%s" srcset="%s" sizes="(max-width: 900px) 92vw, 600px"' % (
+        e(IMG[clave].replace('w=1600', 'w=960')), _srcset(clave, (640, 960, 1280)))
+
+
+def img_fondo(clave):
+    """Foto de cabecera: suele ser el LCP, así que se pide con prioridad alta."""
+    return ('<img class="fondo" src="%s" srcset="%s" sizes="100vw" alt="" fetchpriority="high" decoding="async">'
+            % (e(IMG[clave].replace('w=1600', 'w=1280')), _srcset(clave, (640, 960, 1280, 1920))))
+
+
+_CSS = {}
+
+
+def css_en_linea(pre):
+    """styles.css + fuentes propias, minificado e insertado en cada página (evita una petición que bloquea el pintado)."""
+    if pre not in _CSS:
+        css = open(os.path.join(RAIZ, '_fuente', 'fuentes.css'), encoding='utf-8').read()
+        css = css.replace('url(fonts/', 'url(%sassets/fonts/' % pre)
+        css += open(os.path.join(RAIZ, 'assets', 'styles.css'), encoding='utf-8').read()
+        css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+        css = re.sub(r'\s+', ' ', css)
+        css = re.sub(r'\s*([{}:;,>])\s*', r'\1', css).replace(';}', '}')
+        _CSS[pre] = css.strip()
+    return _CSS[pre]
 
 
 # ---------------------------------------------------------------- Partials
@@ -220,6 +262,8 @@ def ld_planes(l):
 
 # ---------------------------------------------------------------- Esqueleto
 def pagina(l, slug, titulo, descripcion, cuerpo, activo=None, og_img=None, form=True, ld=None):
+    if slug in SEO:
+        titulo, descripcion = l.t(SEO[slug][0]), l.t(SEO[slug][1])
     base = EMPRESA['base_url']
     url_es = base + slug + '.html'
     url_en = base + 'en/' + slug + '.html'
@@ -268,7 +312,8 @@ def pagina(l, slug, titulo, descripcion, cuerpo, activo=None, og_img=None, form=
     comun = dict(pre=l.pre, zona=zona, email=EMPRESA['email'], gtm_id=GTM_ID)
     return '\n'.join([
         parcial('head', l, lang=l.lang, titulo=e(titulo), descripcion=e(descripcion),
-                og_img=e(og_img or base + 'assets/og.png'), enlaces_seo=enlaces_seo, jsonld=jsonld, **comun),
+                og_img=e(og_img or base + 'assets/og.png'), enlaces_seo=enlaces_seo, jsonld=jsonld,
+                css=css_en_linea(l.pre), og_locale='en_GB' if l.en else 'es_ES', **comun),
         parcial('cabecera', l, idiomas=otro, nav_items=nav_items, **comun),
         '', '<main id="contenido" tabindex="-1">', cuerpo, '</main>',
         parcial('pie', l, sol_links=sol_links, emp_links=emp_links, anio=ANIO,
@@ -282,9 +327,9 @@ def page_head(l, titulo, texto, migas, img=None, antetitulo=None):
     for href, txt in migas[:-1]:
         m += '<span>/</span><a href="%s">%s</a>' % (href, txt)
     m += '<span>/</span>' + migas[-1][1]
-    estilo = ' con-foto" style="--foto:url(\'%s\')' % IMG[img] if img else ''
+    clase, fondo = (' con-foto', img_fondo(img)) if img else ('', '')
     ante = '<span class="eyebrow">%s</span>\n  ' % antetitulo if antetitulo else ''
-    return f'''<div class="page-head{estilo}"><div class="wrap">
+    return f'''<div class="page-head{clase}">{fondo}<div class="wrap">
   <div class="crumbs">{m}</div>
   {ante}<h1>{titulo}</h1>
   <p>{texto}</p>
@@ -321,7 +366,7 @@ def tarjetas_planes(l, origen, destacar='anual'):
 
 def tarjeta_solucion(l, s):
     return f'''<a class="card sol" href="{s['slug']}.html">
-  <div class="sol-img"><img src="{IMG[s['img']]}" alt="" loading="lazy" width="800" height="533"></div>
+  <div class="sol-img"><img {img_tarjeta(s['img'])} alt="" loading="lazy" decoding="async" width="800" height="533"></div>
   <div class="sol-txt">
     <span class="ico">{ico(s['ico'])}</span>
     <h3>{l.t(s['nombre'])}</h3><p>{l.t(s['resumen'])}</p>
@@ -349,7 +394,7 @@ def p_index(l):
     disp = ''.join('<li>%s<span><b>%s</b></span></li>' % (ico('check'), l.t(t)) for _, t in DISPOSITIVO)
     masc, publi = SOLUCIONES[1], SOLUCIONES[3]
     cuerpo = f'''
-<div class="hero con-foto" style="--foto:url('{IMG['vehiculo']}')"><div class="wrap">
+<div class="hero con-foto">{img_fondo('vehiculo')}<div class="wrap">
   <span class="respaldo">{l.t(('Canarias, en movimiento', 'The Canaries, on the move'))}</span>
   <h1>{l.t(('Que nunca pierdas de vista lo que te importa', 'Never lose sight of what matters to you'))}</h1>
   <p class="lead">{l.t(('Tu coche, tu negocio, tu mascota. Un solo dispositivo, sin instalación, sin depender de la luz ni del wifi.', 'Your car, your business, your pet. One device, no installation, no reliance on mains power or wifi.'))}</p>
@@ -377,7 +422,7 @@ def p_index(l):
 
 <section class="alt"><div class="wrap">
   <div class="grid g2 destacado" style="align-items:center;gap:44px">
-    <div class="foto-marco"><img src="{IMG['mascotas']}" alt="{l.t(('Perro con collar GPS', 'Dog wearing a GPS collar'))}" loading="lazy" width="800" height="533"></div>
+    <div class="foto-marco"><img {img_foto('mascotas')} alt="{l.t(('Perro con collar GPS', 'Dog wearing a GPS collar'))}" loading="lazy" decoding="async" width="800" height="533"></div>
     <div>
       <span class="eyebrow-dark">{l.t(masc['nombre'])}</span>
       <h2>{l.t(masc['titulo'])}</h2>
@@ -395,7 +440,7 @@ def p_index(l):
       <p class="entradilla">{l.t(publi['problema'])}</p>
       <div class="btn-par">{btn(publi['slug'] + '.html', l.t(('Saber más', 'Learn more')), 'btn-ghost')}{btn('contacto.html', l.t(('Hablemos', 'Let’s talk')), 'btn-navy', 'mail')}</div>
     </div>
-    <div class="foto-marco"><img src="{IMG['publicidad']}" alt="{l.t(('Vehículos de flota turística', 'Tourist fleet vehicles'))}" loading="lazy" width="800" height="533"></div>
+    <div class="foto-marco"><img {img_foto('publicidad')} alt="{l.t(('Vehículos de flota turística', 'Tourist fleet vehicles'))}" loading="lazy" decoding="async" width="800" height="533"></div>
   </div>
 </div></section>
 
@@ -489,7 +534,7 @@ def p_solucion(l, s):
     <p class="entradilla">{l.t(s['problema'])}</p>
     <div class="btn-par">{cta}{btn('como-funciona.html', l.t(('Cómo funciona', 'How it works')), 'btn-ghost')}</div>
   </div>
-  <div class="foto-marco"><img src="{IMG[s['img']]}" alt="{e(l.t(s['nombre']))}" loading="lazy" width="800" height="533"></div>
+  <div class="foto-marco"><img src="{IMG[s['img']]}" alt="{e(l.t(s['nombre']))}" loading="lazy" decoding="async" width="800" height="533"></div>
 </div></div></section>
 
 <section class="alt"><div class="wrap">
@@ -581,7 +626,7 @@ def p_quienes(l):
     {hist}
   </div>
   <div>
-    <div class="foto-marco"><img src="{IMG['vehiculo']}" alt="{l.t(('Furgoneta camperizada aparcada', 'Parked campervan'))}" loading="lazy" width="800" height="533"></div>
+    <div class="foto-marco"><img {img_foto('vehiculo')} alt="{l.t(('Furgoneta camperizada aparcada', 'Parked campervan'))}" loading="lazy" decoding="async" width="800" height="533"></div>
     <div class="hero-stats claro">
       <div><b>5</b><span>{l.t(('Casos de uso', 'Use cases'))}</span></div>
       <div><b>240</b><span>{l.t(('Días de batería', 'Days of battery'))}</span></div>
@@ -647,7 +692,7 @@ def solucion(slug):
 
 def tarjeta_rel(l, href, img, icono, titulo, texto):
     return f'''<a class="card sol" href="{href}">
-  <div class="sol-img"><img src="{IMG[img]}" alt="" loading="lazy" width="800" height="533"></div>
+  <div class="sol-img"><img {img_tarjeta(img)} alt="" loading="lazy" decoding="async" width="800" height="533"></div>
   <div class="sol-txt">
     <span class="ico">{ico(icono)}</span>
     <h3>{titulo}</h3><p>{texto}</p>
@@ -716,7 +761,7 @@ def tabla_industrias(l, enlazar_historias=True):
 
 def p_casos(l):
     cards = ''.join(f'''<a class="card sol" href="{x['slug']}.html">
-  <div class="sol-img"><img src="{IMG[x['img']]}" alt="" loading="lazy" width="800" height="533"></div>
+  <div class="sol-img"><img {img_tarjeta(x['img'])} alt="" loading="lazy" decoding="async" width="800" height="533"></div>
   <div class="sol-txt">
     <span class="ico">{ico(x['ico'])}</span>
     <h3>{l.t(x['nombre'])}</h3><p>{l.t(x['titulo'])}</p>
@@ -833,7 +878,7 @@ def p_afiliados(l):
     <p class="entradilla">{l.t(('Sin stock, sin mínimos de compra. Tu cliente paga menos con tu código y tú cobras cada mes que siga activo.', 'No stock, no minimum purchase. Your customer pays less with your code and you get paid every month they stay active.'))}</p>
     <div class="btn-par">{btn('#solicitud', l.t(('Solicita tu código', 'Apply for your code')), icono='euro')}{btn('planes.html', l.t(('Ver planes', 'See plans')), 'btn-ghost')}</div>
   </div>
-  <div class="foto-marco"><img src="{IMG['publicidad']}" alt="" loading="lazy" width="800" height="533"></div>
+  <div class="foto-marco"><img {img_foto('publicidad')} alt="" loading="lazy" decoding="async" width="800" height="533"></div>
 </div></div></section>
 <section class="alt"><div class="wrap">
   <div class="section-head"><span class="eyebrow-dark">{l.t(('Cómo funciona', 'How it works'))}</span><h2>{l.t(('Tres pasos y listo', 'Three steps and you’re set'))}</h2></div>
@@ -935,8 +980,8 @@ def p_cookies(l):
             '<p>Las herramientas de medición y marketing se cargan a través de Google Tag Manager, y solo las que hayas aceptado en el banner.</p>',
             '<p>Measurement and marketing tools are loaded through Google Tag Manager, and only those you have accepted in the banner.</p>'))),
         (l.t(('Servicios de terceros', 'Third-party services')), l.t((
-            '<p>Para mostrar las tipografías y las fotografías, tu navegador descarga recursos de Google Fonts (fonts.googleapis.com, fonts.gstatic.com) y de Unsplash (images.unsplash.com). Estos servicios pueden registrar tu dirección IP conforme a sus propias políticas de privacidad. La tienda donde se realiza el pago (retuertographicdesign.com) puede usar cookies técnicas necesarias para completar la compra.</p>',
-            '<p>To display fonts and photographs, your browser downloads resources from Google Fonts (fonts.googleapis.com, fonts.gstatic.com) and Unsplash (images.unsplash.com). These services may log your IP address under their own privacy policies. The shop where payment is made (retuertographicdesign.com) may use technical cookies needed to complete a purchase.</p>'))),
+            '<p>Las tipografías se sirven desde este mismo sitio. Para mostrar las fotografías, tu navegador las descarga de Unsplash (images.unsplash.com), que puede registrar tu dirección IP conforme a su propia política de privacidad. La tienda donde se realiza el pago (retuertographicdesign.com) puede usar cookies técnicas necesarias para completar la compra.</p>',
+            '<p>Fonts are served from this website. To display photographs, your browser downloads them from Unsplash (images.unsplash.com), which may log your IP address under its own privacy policy. The shop where payment is made (retuertographicdesign.com) may use technical cookies needed to complete a purchase.</p>'))),
         (l.t(('Cómo gestionarlas', 'How to manage them')), l.t((
             '<p>Cambia tu consentimiento desde el enlace «Preferencias de cookies» del pie. También puedes bloquear o eliminar las cookies desde la configuración de tu navegador.</p>',
             '<p>Change your consent from the “Cookie preferences” link in the footer. You can also block or delete cookies from your browser settings.</p>'))),
@@ -1082,8 +1127,8 @@ def main():
 
     base = EMPRESA['base_url']
     urls = ''.join(
-        '<url><loc>%s%s.html</loc><xhtml:link rel="alternate" hreflang="es" href="%s%s.html"/>'
-        '<xhtml:link rel="alternate" hreflang="en" href="%sen/%s.html"/></url>\n' % (base, pre + s, base, s, base, s)
+        '<url><loc>%s%s.html</loc><lastmod>%s</lastmod><xhtml:link rel="alternate" hreflang="es" href="%s%s.html"/>'
+        '<xhtml:link rel="alternate" hreflang="en" href="%sen/%s.html"/></url>\n' % (base, pre + s, HOY, base, s, base, s)
         for s, _ in lista_paginas(L('es')) for pre in ('', 'en/'))
     escribir(os.path.join(RAIZ, 'sitemap.xml'),
              '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
