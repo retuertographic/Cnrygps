@@ -11,4 +11,4 @@ GTM_ID = 'GTM-5GX49FMH'
 # Función de Biscotti CMP que reabre el panel de preferencias de cookies
 # (ruta desde window). El enlace «Preferencias de cookies» del pie la llama;
 # si no existe, lleva a la política de cookies.
-BISCOTTI_REABRIR = 'Biscotti.showPreferences'
+BISCOTTI_REABRIR = 'Biscotti.showSettings'
