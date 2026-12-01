@@ -31,6 +31,7 @@ PAGO = {
     },
 }
 
+# Fotos de origen (Unsplash). La web usa copias en assets/img/ (AVIF y WebP).
 IMG = {
     'vehiculo': 'https://images.unsplash.com/photo-1502877338535-766e1452684a?q=75&w=1600&auto=format&fit=crop',
     'mascotas': 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=75&w=1600&auto=format&fit=crop',
